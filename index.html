@@ -59,9 +59,12 @@ $('cam').onclick=function(){$('file').click()};$('drop').onclick=clearPic;
 $('file').onchange=function(){var f=this.files[0];if(f)shrink(f).then(function(d){pic=d;$('thumb').src=d;$('prev').hidden=false}).catch(function(){alert('ছবি খোলা যায়নি।')})};
 $('send').onsubmit=function(e){e.preventDefault();var t=$('txt').value.trim(),img=pic,r=ref;if(busy||!r||(!t&&!img))return;busy=true;
  var m={from:'admin',text:t||'📷 ছবি',at:ts()};if(img)m.img=img;
- r.collection('messages').add(m).then(function(){return r.update({last:m.text.slice(0,80),at:ts()})})
+ r.collection('messages').add(m).then(function(){window.AWpush&&AWpush(r.id);return r.update({last:m.text.slice(0,80),at:ts()})})
  .then(function(){busy=false;$('txt').value='';clearPic()}).catch(function(){busy=false;alert('যায়নি।')})};
 var ask;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;$('install').hidden=false});
 $('install').onclick=function(){ask.prompt();this.hidden=true};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></html>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="push.js"></script>
+<script>if(window.firebase&&firebase.apps.length)AWinit(app)</script>
+</html>
