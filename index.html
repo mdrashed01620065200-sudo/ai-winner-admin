@@ -150,26 +150,30 @@ function renderRequests(rows,target,isPending){var box=$(target);box.textContent
  c.appendChild(makeInfo('Transaction ID',x.transactionId||x.trxId));
  c.appendChild(makeInfo('প্যাকেজের মেয়াদ',x.days+' দিন'));c.appendChild(makeInfo('জমা দেওয়ার সময়',dateText(x.createdAt)));
  c.appendChild(makeInfo('স্ট্যাটাস',x.status||'pending'));
- if(isPending){var a=el('div');a.className='payactions';var ok=el('button','✓ APPROVE');ok.className='approve';var no=el('button','✕ REJECT');no.className='reject';
+ if(x.voucherCode)c.appendChild(makeInfo('পাঠানো ভাউচার নম্বর',x.voucherCode));
+ if(isPending){var a=el('div');a.className='payactions';var ok=el('button','✓ পেমেন্ট কনফার্ম ও ভাউচার পাঠান');ok.className='approve';var no=el('button','✕ REJECT');no.className='reject';
  ok.onclick=function(){approveRequest(x,ok,no)};no.onclick=function(){rejectRequest(x,no,ok)};a.appendChild(ok);a.appendChild(no);c.appendChild(a)}
  else if(x.reviewedAt)c.appendChild(makeInfo('সিদ্ধান্তের সময়',dateText(x.reviewedAt)));
  box.appendChild(c);
  });
 }
 function approveRequest(x,yes,no){
- if(!confirm('আপনি কি বিকাশ/নগদ অ্যাপে টাকা ও Transaction ID যাচাই করেছেন? যাচাই করা থাকলেই Approve করুন।'))return;
+ var code=prompt('পেমেন্ট যাচাই করা হলে নতুন ভাউচার নম্বর লিখুন (যেমন AW-7K9P2M):','');
+ if(code===null)return;code=code.trim().toUpperCase().replace(/\\s+/g,'');
+ if(!/^[A-Z0-9-]{6,32}$/.test(code)){alert('৬–৩২ অক্ষরের ইংরেজি অক্ষর/সংখ্যার ভাউচার নম্বর দিন।');return}
+ if(!confirm('পেমেন্ট নিশ্চিত হয়েছে। এই ভাউচার নম্বরটি ইউজারকে পাঠাবেন?'))return;
  yes.disabled=true;no.disabled=true;
- var uid=x.uid,days=Number(x.days);
+ var uid=x.uid,days=Number(x.days),vr=db.collection('subscriptionVouchers').doc(code);
  if(!uid||![3,5,7,15,30].includes(days)){alert('রিকোয়েস্টে ইউজার ID বা প্যাকেজের মেয়াদ সঠিক নেই।');yes.disabled=false;no.disabled=false;return}
  db.runTransaction(function(tr){
- return tr.get(x._ref).then(function(req){if(!req.exists||req.data().status!=='pending')throw new Error('এই রিকোয়েস্টটি আগে থেকেই প্রসেস করা হয়েছে।');
- var ur=db.collection('users').doc(uid);
- return tr.get(ur).then(function(ud){var old=ud.exists?ud.data().subscriptionUntil:null,oldMs=old&&old.toMillis?old.toMillis():0,start=Math.max(Date.now(),oldMs),until=new Date(start+days*86400000);
- tr.update(x._ref,{status:'approved',reviewedAt:ts(),reviewedBy:auth.currentUser.uid});
- tr.set(ur,{subscriptionUntil:firebase.firestore.Timestamp.fromDate(until),subscriptionPlan:days+' days',subscriptionDays:days,subscriptionStatus:'active'},{merge:true});
- });});
- }).then(function(){alert('পেমেন্ট অনুমোদিত হয়েছে এবং সাবস্ক্রিপশন চালু হয়েছে।')})
- .catch(function(e){alert('Approve করা যায়নি: '+e.message)}).finally(function(){yes.disabled=false;no.disabled=false});
+  return tr.get(x._ref).then(function(req){if(!req.exists||req.data().status!=='pending')throw new Error('এই রিকোয়েস্টটি আগে থেকেই প্রসেস করা হয়েছে।');
+   return tr.get(vr).then(function(vd){if(vd.exists)throw new Error('এই ভাউচার নম্বরটি আগে তৈরি হয়েছে। অন্য নম্বর দিন।');
+    tr.set(vr,{uid:uid,requestId:x._id,days:days,planName:x.planName||days+' দিন',used:false,createdAt:ts(),createdBy:auth.currentUser.uid});
+    tr.update(x._ref,{status:'voucher_issued',voucherCode:code,voucherIssuedAt:ts(),reviewedAt:ts(),reviewedBy:auth.currentUser.uid});
+   });
+  });
+ }).then(function(){alert('ভাউচার নম্বর ইউজারের পেমেন্ট হিস্টোরিতে পাঠানো হয়েছে।')})
+ .catch(function(e){alert('ভাউচার পাঠানো যায়নি: '+e.message)}).finally(function(){yes.disabled=false;no.disabled=false});
 }
 function rejectRequest(x,no,yes){var reason=prompt('Reject করার কারণ লিখুন (ঐচ্ছিক):','');if(reason===null)return;no.disabled=true;yes.disabled=true;
  x._ref.update({status:'rejected',reviewedAt:ts(),reviewedBy:auth.currentUser.uid,rejectionReason:reason})
