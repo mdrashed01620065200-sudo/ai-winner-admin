@@ -15,16 +15,52 @@ input,button{font:inherit;color:inherit;padding:11px;border-radius:12px;border:1
 #send{display:flex;gap:6px;margin-top:8px}#txt{flex:1;min-width:0}
 #prev img{height:60px;border-radius:8px;vertical-align:middle;margin:8px 8px 0 0}
 #zoom{position:fixed;inset:0;background:#000e;display:flex;align-items:center;justify-content:center}#zoom img{max-width:100%;max-height:100%}
-[hidden]{display:none!important}
+ 
+.subtabs{display:flex;gap:7px;margin:10px 0;flex-wrap:wrap}.subtabs button{flex:1;min-width:100px}
+.substats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.substat,.subcard,.paycard{background:#19150e;border:1px solid #6b5320;border-radius:14px;padding:12px;margin:9px 0}
+.substat{text-align:center;color:#d8c69d}.substat b{display:block;font-size:22px;color:#ffd66b}
+.paycard h3,.subcard h3{margin:0 0 8px;color:#ffd66b;font-size:18px}
+.paycard p{margin:5px 0;overflow-wrap:anywhere}.paycard small{color:#b9ad90}
+.payactions{display:flex;gap:8px;margin-top:12px}.payactions button{flex:1}
+.approve{background:#1d5934;border-color:#32804d;color:#e7ffed;font-weight:bold}
+.reject{background:#552323;border-color:#8d3c3c;color:#ffe4e4;font-weight:bold}
+.subcard input{width:100%;margin:5px 0 10px}.subcard label{display:block;color:#d8c69d}
+.pricegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.pricegrid label{background:#100d08;padding:8px;border-radius:10px}.pricegrid input{margin-bottom:0}
+.empty{padding:22px;text-align:center;color:#b9ad90;background:#19150e;border-radius:12px}
+\n[hidden]{display:none!important}
 </style>
 <main><h1>AI WINNER অ্যাডমিন</h1>
 <button id="install" class="gold" style="width:100%;margin-bottom:10px" hidden>📲 হোম স্ক্রিনে ইনস্টল করুন</button>
 <form id="login"><input id="em" type="email" placeholder="ইমেইল" required><input id="pw" type="password" placeholder="পাসওয়ার্ড" required><button class="gold">লগ ইন</button></form>
 <div id="panel" hidden>
-<div id="home"><div class="bar"><b>সব চ্যাট</b><button id="out">লগ আউট</button></div><div id="list"></div></div>
+<div id="home"><div class="bar"><b>অ্যাডমিন ড্যাশবোর্ড</b><button id="out">লগ আউট</button></div>
+<div id="adminNavHome" class="subtabs"><button id="chatTabHome" class="gold">কাস্টমার চ্যাট</button><button id="subscriptionTabHome">সাবস্ক্রিপশন পেমেন্ট</button></div>
+<div id="chatListWrap"><b>সব চ্যাট</b><div id="list"></div></div></div>
 <div id="chat" hidden><div class="bar"><button id="back">← ফিরুন</button><b id="who"></b></div><div id="msgs"></div>
 <div id="prev" hidden><img id="thumb" alt="প্রিভিউ"><button id="drop" type="button">× বাদ দিন</button></div>
 <form id="send"><button type="button" id="cam" aria-label="ছবি">📷</button><input id="txt" maxlength="1500" placeholder="উত্তর লিখুন"><button class="gold">পাঠান</button></form><input id="file" type="file" accept="image/*" hidden></div>
+<section id="subAdmin" hidden style="margin-top:14px">
+ <div class="bar"><button id="subBack">← চ্যাটে ফিরুন</button><b>সাবস্ক্রিপশন পেমেন্ট</b><button id="subRefresh">↻</button></div>
+ <div class="substats" id="subStats"></div>
+ <div class="subtabs"><button class="gold" id="pendingTab">নতুন পেমেন্ট</button><button id="historyTab">পেমেন্ট ইতিহাস</button><button id="settingsTab">সেটিংস</button></div>
+ <div id="pendingArea"><div id="pendingList"></div></div>
+ <div id="historyArea" hidden><div id="historyList"></div></div>
+ <div id="settingsArea" hidden>
+  <div class="subcard"><h3>পেমেন্ট নম্বর</h3>
+   <label>বিকাশ (Personal / Payment)</label><input id="cfgBkash" inputmode="numeric" maxlength="15" placeholder="01620065195">
+   <label>নগদ</label><input id="cfgNagad" inputmode="numeric" maxlength="15" placeholder="01620065197">
+   <h3>প্যাকেজের মূল্য (টাকা)</h3>
+   <div class="pricegrid">
+    <label>৩ দিন<input id="price3" type="number" min="1"></label><label>৫ দিন<input id="price5" type="number" min="1"></label>
+    <label>৭ দিন<input id="price7" type="number" min="1"></label><label>১৫ দিন<input id="price15" type="number" min="1"></label><label>৩০ দিন<input id="price30" type="number" min="1"></label>
+   </div>
+   <button id="saveConfig" class="gold" style="width:100%;margin-top:12px">সেটিংস সেভ করুন</button>
+   <small style="display:block;color:#c7b995;margin-top:8px">এই নম্বর ও মূল্য ইউজারের প্যাকেজ কেনার পাতায় দেখানোর জন্য। একই Firestore কনফিগ ব্যবহার করতে হবে।</small>
+  </div>
+ </div>
+</section>
+
 </div></main><div id="zoom" hidden><img id="big" alt="বড় ছবি"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -66,6 +102,80 @@ $('send').onsubmit=function(e){e.preventDefault();var t=$('txt').value.trim(),im
  var m={from:'admin',text:t||'📷 ছবি',at:ts()};if(img)m.img=img;
  r.collection('messages').add(m).then(function(){window.AWpush&&AWpush(r.id);return r.update({last:m.text.slice(0,80),at:ts()})})
  .then(function(){busy=false;$('txt').value='';clearPic()}).catch(function(){busy=false;alert('যায়নি।')})};
+
+// সাবস্ক্রিপশন পেমেন্ট ম্যানুয়াল অ্যাডমিন ম্যানেজমেন্ট
+var subStop=null,subConfigRef=db.collection('subscriptionConfig').doc('public'),subTab='pending';
+function money(v){return Number(v||0).toLocaleString('en-US')}
+function safe(v){return String(v==null?'—':v)}
+function dateText(v){try{var d=v&&v.toDate?v.toDate():(v?new Date(v):null);return d&&!isNaN(d)?d.toLocaleString('bn-BD'):'—'}catch(e){return '—'}}
+function makeInfo(label,value){var p=el('p');var b=el('b',label+': ');p.appendChild(b);p.appendChild(document.createTextNode(safe(value)));return p}
+function openSubscription(){ $('home').hidden=true;$('chat').hidden=true;$('subAdmin').hidden=false;loadSubConfig();listenSubRequests();showSubTab('pending');}
+function showChatHome(){ $('subAdmin').hidden=true;$('home').hidden=false;if(subStop){subStop();subStop=null}}
+$('subscriptionTabHome').onclick=openSubscription;
+$('subscriptionTab').onclick=openSubscription;
+$('chatTabHome').onclick=showChatHome;
+$('chatTab').onclick=showChatHome;
+$('subBack').onclick=showChatHome;
+$('subRefresh').onclick=function(){loadSubConfig();listenSubRequests()};
+$('pendingTab').onclick=function(){showSubTab('pending')};
+$('historyTab').onclick=function(){showSubTab('history')};
+$('settingsTab').onclick=function(){showSubTab('settings')};
+function showSubTab(t){subTab=t;$('pendingArea').hidden=t!=='pending';$('historyArea').hidden=t!=='history';$('settingsArea').hidden=t!=='settings';
+ ['pendingTab','historyTab','settingsTab'].forEach(function(id){$(id).className='';});
+ $(t==='pending'?'pendingTab':t==='history'?'historyTab':'settingsTab').className='gold';}
+function loadSubConfig(){subConfigRef.get().then(function(d){var c=d.exists?d.data():{};
+ $('cfgBkash').value=c.bkash||'01620065195';$('cfgNagad').value=c.nagad||'01620065197';
+ var prices=c.prices||{};[3,5,7,15,30].forEach(function(n){$('price'+n).value=prices[n]||''});
+ }).catch(function(){alert('সাবস্ক্রিপশন সেটিংস পড়া যায়নি। Firestore Rules পরীক্ষা করুন।')})}
+$('saveConfig').onclick=function(){var prices={};[3,5,7,15,30].forEach(function(n){prices[n]=Number($('price'+n).value||0)});
+ if(!/^[0-9+ -]{10,15}$/.test($('cfgBkash').value.trim())||!/^[0-9+ -]{10,15}$/.test($('cfgNagad').value.trim())){alert('বিকাশ ও নগদ নম্বর সঠিকভাবে লিখুন।');return}
+ if([3,5,7,15,30].some(function(n){return !Number.isFinite(prices[n])||prices[n]<=0})){alert('সব প্যাকেজের মূল্য ১ টাকা বা তার বেশি দিন।');return}
+ $('saveConfig').disabled=true;
+ subConfigRef.set({bkash:$('cfgBkash').value.trim(),nagad:$('cfgNagad').value.trim(),prices:prices,updatedAt:ts()},{merge:true})
+ .then(function(){alert('সেটিংস সেভ হয়েছে।')}).catch(function(e){alert('সেভ হয়নি: '+e.message)}).finally(function(){$('saveConfig').disabled=false});
+};
+function listenSubRequests(){if(subStop)subStop();$('pendingList').textContent='লোড হচ্ছে…';$('historyList').textContent='লোড হচ্ছে…';
+ subStop=db.collection('subscriptionRequests').orderBy('createdAt','desc').onSnapshot(function(q){
+ var pending=[],historyRows=[];q.forEach(function(d){var x=d.data();x._id=d.id;x._ref=d.ref;if((x.status||'pending')==='pending')pending.push(x);else historyRows.push(x)});
+ $('subStats').textContent='';
+ [['অপেক্ষমাণ',pending.length],['অনুমোদিত',historyRows.filter(function(x){return x.status==='approved'}).length],['বাতিল',historyRows.filter(function(x){return x.status==='rejected'}).length]].forEach(function(a){var z=el('div');z.className='substat';z.appendChild(el('b',money(a[1])));z.appendChild(el('span',a[0]));$('subStats').appendChild(z)});
+ renderRequests(pending,'pendingList',true);renderRequests(historyRows,'historyList',false);
+ },function(e){$('pendingList').textContent='পেমেন্ট রিকোয়েস্ট লোড হয়নি। Firestore Rules/collection permission পরীক্ষা করুন।';$('historyList').textContent=e.message;});
+}
+function renderRequests(rows,target,isPending){var box=$(target);box.textContent='';if(!rows.length){box.appendChild(el('div','এখনো কোনো পেমেন্ট রিকোয়েস্ট নেই।')).className='empty';return}
+ rows.forEach(function(x){var c=el('div');c.className='paycard';c.appendChild(el('h3',(x.planName||x.days+' দিনের প্যাকেজ')+' · ৳'+money(x.amount)));
+ c.appendChild(makeInfo('ইউজার',x.username||x.u||x.name));c.appendChild(makeInfo('ইউজার মোবাইল',x.userPhone||x.ph||x.phone));
+ c.appendChild(makeInfo('পেমেন্ট মাধ্যম',String(x.method||x.paymentMethod||'—').toUpperCase()));
+ c.appendChild(makeInfo('যে নম্বর থেকে টাকা পাঠিয়েছে',x.senderPhone||x.fromPhone||x.payerPhone));
+ c.appendChild(makeInfo('Transaction ID',x.transactionId||x.trxId));
+ c.appendChild(makeInfo('প্যাকেজের মেয়াদ',x.days+' দিন'));c.appendChild(makeInfo('জমা দেওয়ার সময়',dateText(x.createdAt)));
+ c.appendChild(makeInfo('স্ট্যাটাস',x.status||'pending'));
+ if(isPending){var a=el('div');a.className='payactions';var ok=el('button','✓ APPROVE');ok.className='approve';var no=el('button','✕ REJECT');no.className='reject';
+ ok.onclick=function(){approveRequest(x,ok,no)};no.onclick=function(){rejectRequest(x,no,ok)};a.appendChild(ok);a.appendChild(no);c.appendChild(a)}
+ else if(x.reviewedAt)c.appendChild(makeInfo('সিদ্ধান্তের সময়',dateText(x.reviewedAt)));
+ box.appendChild(c);
+ });
+}
+function approveRequest(x,yes,no){
+ if(!confirm('আপনি কি বিকাশ/নগদ অ্যাপে টাকা ও Transaction ID যাচাই করেছেন? যাচাই করা থাকলেই Approve করুন।'))return;
+ yes.disabled=true;no.disabled=true;
+ var uid=x.uid,days=Number(x.days);
+ if(!uid||![3,5,7,15,30].includes(days)){alert('রিকোয়েস্টে ইউজার ID বা প্যাকেজের মেয়াদ সঠিক নেই।');yes.disabled=false;no.disabled=false;return}
+ db.runTransaction(function(tr){
+ return tr.get(x._ref).then(function(req){if(!req.exists||req.data().status!=='pending')throw new Error('এই রিকোয়েস্টটি আগে থেকেই প্রসেস করা হয়েছে।');
+ var ur=db.collection('users').doc(uid);
+ return tr.get(ur).then(function(ud){var old=ud.exists?ud.data().subscriptionUntil:null,oldMs=old&&old.toMillis?old.toMillis():0,start=Math.max(Date.now(),oldMs),until=new Date(start+days*86400000);
+ tr.update(x._ref,{status:'approved',reviewedAt:ts(),reviewedBy:auth.currentUser.uid});
+ tr.set(ur,{subscriptionUntil:firebase.firestore.Timestamp.fromDate(until),subscriptionPlan:days+' days',subscriptionDays:days,subscriptionStatus:'active'},{merge:true});
+ });});
+ }).then(function(){alert('পেমেন্ট অনুমোদিত হয়েছে এবং সাবস্ক্রিপশন চালু হয়েছে।')})
+ .catch(function(e){alert('Approve করা যায়নি: '+e.message)}).finally(function(){yes.disabled=false;no.disabled=false});
+}
+function rejectRequest(x,no,yes){var reason=prompt('Reject করার কারণ লিখুন (ঐচ্ছিক):','');if(reason===null)return;no.disabled=true;yes.disabled=true;
+ x._ref.update({status:'rejected',reviewedAt:ts(),reviewedBy:auth.currentUser.uid,rejectionReason:reason})
+ .then(function(){alert('রিকোয়েস্ট Reject করা হয়েছে।')}).catch(function(e){alert('Reject করা যায়নি: '+e.message)}).finally(function(){no.disabled=false;yes.disabled=false});
+}
+
 var ask;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;$('install').hidden=false});
 $('install').onclick=function(){ask.prompt();this.hidden=true};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
