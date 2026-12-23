@@ -1,6 +1,6 @@
 /* এই দুটি মান বসান (দুই রিপোতে একই) */
-var PUSH_WORKER='PASTE_WORKER_URL';   // যেমন https://winner-push.xxx.workers.dev (শেষে / নয়)
-var VAPID_KEY='PASTE_VAPID_PUBLIC_KEY';
+var PUSH_WORKER='https://winner-push.mdrashedmastargmail.workers.dev';   // যেমন https://winner-push.xxx.workers.dev (শেষে / নয়)
+var VAPID_KEY='BJ28gaaH15Vx8_ynuuApdvgu3D3-ClE4XHmzx55mFfiFb9E5eFUEC75BNkSsChToAiziFM3L1c_Ldro6DfQQTZ0';
 (function(){
 var app,btn=document.createElement('button');
 btn.textContent='🔔 নোটিফিকেশন চালু করুন';btn.hidden=true;
